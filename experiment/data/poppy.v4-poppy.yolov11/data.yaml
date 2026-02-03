@@ -1,0 +1,13 @@
+train: ../train/images
+val: ../valid/images
+test: ../test/images
+
+nc: 2
+names: ['poppy flower', 'poppy unbloomed']
+
+roboflow:
+  workspace: xiaolong-dpol1
+  project: poppy-dcv8q
+  version: 4
+  license: CC BY 4.0
+  url: https://universe.roboflow.com/xiaolong-dpol1/poppy-dcv8q/dataset/4

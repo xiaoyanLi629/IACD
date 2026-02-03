@@ -1,0 +1,13 @@
+train: ../train/images
+val: ../valid/images
+test: ../test/images
+
+nc: 1
+names: ['poppy']
+
+roboflow:
+  workspace: project-pvbts
+  project: poppy-x8njl
+  version: 1
+  license: CC BY 4.0
+  url: https://universe.roboflow.com/project-pvbts/poppy-x8njl/dataset/1

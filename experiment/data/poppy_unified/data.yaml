@@ -1,0 +1,7 @@
+names:
+- poppy
+nc: 1
+path: /root/autodl-fs/poppy/experiment/data/poppy_unified
+test: test/images
+train: train/images
+val: valid/images

@@ -1,0 +1,66 @@
+# Unified Poppy Dataset Configuration
+# 统一的罂粟数据集配置
+# 
+# 解决的问题：
+# 1. v1i类别名: poppy
+# 2. v2i类别名: poppy-opium  
+# 3. v4类别名: poppy flower, poppy unbloomed (2个类别)
+#
+# 解决方案：所有类别统一映射到 class 0 (poppy)
+
+# 类别配置 (统一为1个类别)
+nc: 1
+names: ['poppy']
+
+# 数据集路径 (使用时需要合并)
+datasets:
+  v1i:
+    path: /root/autodl-fs/poppy/experiment/data/poppy.v1i.yolov11
+    train: train/images
+    val: valid/images
+    test: test/images
+    original_classes: ['poppy']
+    class_mapping: {0: 0}  # poppy -> poppy
+    
+  v2i:
+    path: /root/autodl-fs/poppy/experiment/data/poppy.v2i.yolov11
+    train: train/images
+    val: valid/images
+    test: test/images
+    original_classes: ['poppy-opium']
+    class_mapping: {0: 0}  # poppy-opium -> poppy
+    
+  v4:
+    path: /root/autodl-fs/poppy/experiment/data/poppy.v4-poppy.yolov11
+    train: train/images
+    val: valid/images
+    test: test/images
+    original_classes: ['poppy flower', 'poppy unbloomed']
+    class_mapping: {0: 0, 1: 0}  # 两个类别都映射到 poppy
+
+# 数据统计
+statistics:
+  v1i:
+    train: 1281
+    valid: 92
+    test: 91
+    note: "约49%的标签文件为空，可作为负样本"
+  v2i:
+    train: 1243
+    valid: 347
+    test: 348
+  v4:
+    train: 2766
+    valid: 311
+    test: 311
+  total:
+    train: 5290
+    valid: 750
+    test: 750
+
+# 使用说明
+usage: |
+  在训练代码中，需要：
+  1. 加载三个数据集的图像
+  2. 对v4的标签进行类别映射 (class 1 -> class 0)
+  3. 处理v1i的空标签文件 (作为负样本或跳过)

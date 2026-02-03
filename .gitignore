@@ -1,0 +1,24 @@
+# 排除数据集（图片太多）
+experiment/data/*/train/
+experiment/data/*/valid/
+experiment/data/*/test/
+experiment/data/*/*.jpg
+experiment/data/*/*.jpeg
+experiment/data/*/*.png
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+.ipynb_checkpoints/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# 系统文件
+.DS_Store
+Thumbs.db
