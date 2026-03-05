@@ -1,0 +1,154 @@
+# IACD Default Configuration
+# ===========================
+
+# Project Settings
+project:
+  name: "IACD"
+  description: "Iterative Adversarial Collaborative Detection"
+  seed: 42
+  device: "cuda"
+
+# Model Architecture
+model:
+  # Backbone
+  backbone:
+    name: "cspdarknet"
+    pretrained: true
+    freeze_bn: false
+  
+  # Seeker Branch
+  seeker:
+    num_classes: 1
+    num_anchors: 3
+    anchor_scales: [32, 64, 128]
+    anchor_ratios: [0.5, 1.0, 2.0]
+  
+  # Hider Branch
+  hider:
+    pretrained_mode: "backbone_only"  # Options: backbone_only, sinet, dinov2
+    top_k_proposals: 50
+  
+  # Negotiator
+  negotiator:
+    high_conf_thresh: 0.5
+    low_conf_thresh: 0.2
+    blind_thresh: 0.5
+    iou_thresh: 0.5
+  
+  # Iterative Settings
+  iteration:
+    num_rounds: 3
+
+# Training Settings
+training:
+  # General
+  batch_size: 16
+  num_workers: 8
+  epochs: 300  # Total epochs for baseline models
+  
+  # Stage-specific epochs (for IACD model, total = 300)
+  stage1_epochs: 120  # Seeker pretraining
+  stage2_epochs: 80   # Hider initialization
+  stage3_epochs: 100  # Joint training
+  
+  # Optimizer
+  optimizer:
+    name: "adamw"
+    lr: 0.001
+    weight_decay: 0.0005
+    betas: [0.9, 0.999]
+  
+  # Scheduler
+  scheduler:
+    name: "cosine"
+    T_max: 230
+    eta_min: 0.00001
+  
+  # Loss Weights
+  loss_weights:
+    det: 1.0
+    blind: 0.5
+    adv: 0.3
+    iter: 0.2
+  
+  # Data Augmentation
+  augmentation:
+    mosaic: true
+    mixup: 0.1
+    hsv_h: 0.015
+    hsv_s: 0.7
+    hsv_v: 0.4
+    degrees: 0.0
+    translate: 0.1
+    scale: 0.5
+    shear: 0.0
+    perspective: 0.0
+    flipud: 0.0
+    fliplr: 0.5
+
+# Dataset Settings
+data:
+  # Poppy Dataset (Primary)
+  poppy:
+    root: "/root/autodl-fs/poppy/experiment/data/poppy_unified"
+    train: "train/images"
+    val: "valid/images"
+    test: "test/images"
+    num_classes: 1
+    class_names: ["poppy"]
+  
+  # VisDrone Dataset (Cross-domain)
+  visdrone:
+    root: "/root/autodl-fs/poppy/experiment/data/VisDrone"
+    train: "VisDrone2019-DET-train/images"
+    val: "VisDrone2019-DET-val/images"
+    test: "VisDrone2019-DET-test-dev/images"
+    num_classes: 10
+    class_names: ["pedestrian", "people", "bicycle", "car", "van", 
+                  "truck", "tricycle", "awning-tricycle", "bus", "motor"]
+  
+  # COD10K Dataset (Hider pretraining only)
+  cod10k:
+    root: "/root/autodl-fs/poppy/experiment/data/supplementary"
+    train: "TrainDataset/COD10K"
+    test: "TestDataset/COD10K"
+    task: "segmentation"  # Not for detection
+  
+  # Image Settings
+  image_size: 640
+
+# Evaluation Settings
+evaluation:
+  # Primary Metrics
+  metrics:
+    - "mAP@0.5"
+    - "mAP@Hard"
+    - "FN_Recovery"
+    - "Recall"
+  
+  # Difficulty Stratification (based on YOLOv8-S)
+  difficulty:
+    easy_thresh: 0.7
+    hard_thresh: 0.3
+  
+  # Confidence Thresholds
+  conf_thresh: 0.25
+  iou_thresh: 0.45
+  
+  # Visualization
+  save_visualizations: true
+  vis_num_samples: 50
+
+# Paths
+paths:
+  checkpoints: "/root/autodl-fs/poppy/checkpoints"
+  logs: "/root/autodl-fs/poppy/outputs/logs"
+  results: "/root/autodl-fs/poppy/outputs/results"
+  visualizations: "/root/autodl-fs/poppy/outputs/visualizations"
+
+# Logging
+logging:
+  use_wandb: false
+  use_tensorboard: true
+  log_interval: 50
+  save_interval: 10

@@ -1,0 +1,11 @@
+{
+  "method": "IACDv8-YOLO11m",
+  "dataset": "poppy",
+  "baseline_map": 0.8875138103584247,
+  "baseline_target": 0.8841,
+  "pre_training": 0.8873159510150517,
+  "post_zero_bmap": 0.8873159510150517,
+  "post_uniform_bmap": 0.8875877590123767,
+  "beats_baseline_zero": true,
+  "beats_baseline_uniform": true
+}

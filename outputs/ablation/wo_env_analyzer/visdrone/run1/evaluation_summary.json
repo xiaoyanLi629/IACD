@@ -1,0 +1,61 @@
+{
+  "model": "IACD",
+  "dataset": "visdrone",
+  "seed": 42,
+  "run": 1,
+  "timestamp": "2026-02-27T03:20:11.630922",
+  "total_images": -1,
+  "epochs_trained": 70,
+  "overall_metrics": {
+    "mAP50": 0.3863939426375089,
+    "mAP50_95": 0.22932144010463762,
+    "precision": 0.5165381056521066,
+    "recall": 0.39793920263134674
+  },
+  "best_blind_map": "uniform_0.3",
+  "all_evaluations": {
+    "zero_blind_map": {
+      "mAP50": 0.38633936047038864,
+      "mAP50_95": 0.22945044851453988,
+      "precision": 0.5144083217193923,
+      "recall": 0.397951078971993
+    },
+    "uniform_0.3_blind_map": {
+      "mAP50": 0.3863939426375089,
+      "mAP50_95": 0.22932144010463762,
+      "precision": 0.5165381056521066,
+      "recall": 0.39793920263134674
+    }
+  },
+  "training_config": {
+    "model": "IACD",
+    "dataset": "visdrone",
+    "seed": 42,
+    "run": 1,
+    "epochs": 300,
+    "patience": 50,
+    "batch_size": 16,
+    "lr": 0.001,
+    "max_alpha": 0.05,
+    "n_rounds": 2,
+    "use_env_analyzer": false,
+    "use_blind_predictor": true,
+    "ablation": "wo_env_analyzer",
+    "optimizer": "AdamW",
+    "weight_decay": 0.0001,
+    "scheduler": "CosineAnnealingLR",
+    "eta_min": 1e-05,
+    "save_period": 50,
+    "eval_interval": 10,
+    "workers": 4,
+    "imgsz": 640,
+    "yolo_weights": "/autodl-fs/data/poppy/runs/detect/outputs/baselines/visdrone/yolov11m_run1/weights/best.pt"
+  },
+  "baseline_comparison": {
+    "baseline_map50": 0.38636013006003267,
+    "baseline_target": 0.3859,
+    "delta": 3.4e-05,
+    "beats_baseline_best": true,
+    "beats_baseline_mean": true
+  }
+}

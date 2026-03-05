@@ -1,0 +1,61 @@
+{
+  "model": "IACD",
+  "dataset": "poppy",
+  "seed": 42,
+  "run": 1,
+  "timestamp": "2026-02-27T05:29:43.398035",
+  "total_images": -1,
+  "epochs_trained": 230,
+  "overall_metrics": {
+    "mAP50": 0.8884437133337759,
+    "mAP50_95": 0.8275069503927899,
+    "precision": 0.9312812611531791,
+    "recall": 0.8010101010101011
+  },
+  "best_blind_map": "uniform_0.3",
+  "all_evaluations": {
+    "zero_blind_map": {
+      "mAP50": 0.8875152011462192,
+      "mAP50_95": 0.8263288934282784,
+      "precision": 0.9322876267701632,
+      "recall": 0.7973589841092726
+    },
+    "uniform_0.3_blind_map": {
+      "mAP50": 0.8884437133337759,
+      "mAP50_95": 0.8275069503927899,
+      "precision": 0.9312812611531791,
+      "recall": 0.8010101010101011
+    }
+  },
+  "training_config": {
+    "model": "IACD",
+    "dataset": "poppy",
+    "seed": 42,
+    "run": 1,
+    "epochs": 300,
+    "patience": 50,
+    "batch_size": 16,
+    "lr": 0.001,
+    "max_alpha": 0.05,
+    "n_rounds": 1,
+    "use_env_analyzer": true,
+    "use_blind_predictor": true,
+    "ablation": "t1",
+    "optimizer": "AdamW",
+    "weight_decay": 0.0001,
+    "scheduler": "CosineAnnealingLR",
+    "eta_min": 1e-05,
+    "save_period": 50,
+    "eval_interval": 10,
+    "workers": 4,
+    "imgsz": 640,
+    "yolo_weights": "/autodl-fs/data/poppy/runs/detect/outputs/baselines/poppy/yolov11m_run1/weights/best.pt"
+  },
+  "baseline_comparison": {
+    "baseline_map50": 0.8874871847807394,
+    "baseline_target": 0.8841,
+    "delta": 0.000957,
+    "beats_baseline_best": true,
+    "beats_baseline_mean": true
+  }
+}

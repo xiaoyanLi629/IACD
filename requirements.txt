@@ -1,0 +1,44 @@
+# IACD Project Requirements
+# Python 3.10+
+
+# Core Deep Learning
+torch>=2.0.0
+torchvision>=0.15.0
+torchaudio>=2.0.0
+
+# Object Detection
+ultralytics>=8.0.0
+
+# Image Processing
+opencv-python>=4.8.0
+Pillow>=10.0.0
+albumentations>=1.3.0
+
+# Data Science
+numpy>=1.24.0
+pandas>=2.0.0
+scipy>=1.11.0
+scikit-learn>=1.3.0
+
+# Visualization
+matplotlib>=3.7.0
+seaborn>=0.12.0
+tqdm>=4.65.0
+
+# Configuration
+pyyaml>=6.0
+omegaconf>=2.3.0
+
+# Logging and Experiment Tracking
+tensorboard>=2.14.0
+wandb>=0.15.0
+
+# Utilities
+einops>=0.6.0
+timm>=0.9.0
+
+# For COD10K evaluation
+pycocotools>=2.0.0
+
+# Optional: For DINOv2
+# transformers>=4.30.0

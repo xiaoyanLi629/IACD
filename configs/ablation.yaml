@@ -1,0 +1,247 @@
+# IACD Ablation Study Configurations
+# ===================================
+
+# Base configuration (inherited from default.yaml)
+base_config: "configs/default.yaml"
+
+# Common settings for all ablations
+common:
+  epochs: 100  # Reduced epochs for ablation (can increase for final runs)
+  batch_size: 16
+  num_workers: 4
+  seed: 42
+  device: "cuda"
+  dataset: "poppy"  # Primary dataset for ablations
+
+# =============================================================================
+# Ablation A: Module Contribution
+# Tests: Each component's value
+# =============================================================================
+ablation_A:
+  name: "module_contribution"
+  description: "Progressive addition of IACD components"
+  
+  configs:
+    # A1: Seeker only (baseline)
+    seeker_only:
+      use_seeker: true
+      use_hider: false
+      use_negotiator: false
+      use_attention_mod: false
+      num_rounds: 1
+      description: "Seeker only (YOLOv8 backbone + detection heads)"
+    
+    # A2: + Environment Analyzer
+    with_env_analyzer:
+      use_seeker: true
+      use_hider: true
+      use_negotiator: false
+      use_attention_mod: false
+      hider_components:
+        env_analyzer: true
+        blind_predictor: false
+        proposal_gen: false
+      num_rounds: 1
+      description: "Seeker + Environment Analyzer"
+    
+    # A3: + Blind Spot Predictor
+    with_blind_predictor:
+      use_seeker: true
+      use_hider: true
+      use_negotiator: false
+      use_attention_mod: false
+      hider_components:
+        env_analyzer: true
+        blind_predictor: true
+        proposal_gen: false
+      num_rounds: 1
+      description: "Seeker + EnvAnalyzer + BlindPredictor"
+    
+    # A4: + Proposal Generator
+    with_proposal_gen:
+      use_seeker: true
+      use_hider: true
+      use_negotiator: true
+      use_attention_mod: false
+      hider_components:
+        env_analyzer: true
+        blind_predictor: true
+        proposal_gen: true
+      num_rounds: 1
+      description: "Seeker + Full Hider + Negotiator (no attention)"
+    
+    # A5: + Attention Modulator
+    with_attention_mod:
+      use_seeker: true
+      use_hider: true
+      use_negotiator: true
+      use_attention_mod: true
+      hider_components:
+        env_analyzer: true
+        blind_predictor: true
+        proposal_gen: true
+      num_rounds: 1
+      description: "Full IACD (1 round)"
+    
+    # A6: + Iteration (3 rounds) - Full IACD
+    full_iacd:
+      use_seeker: true
+      use_hider: true
+      use_negotiator: true
+      use_attention_mod: true
+      hider_components:
+        env_analyzer: true
+        blind_predictor: true
+        proposal_gen: true
+      num_rounds: 3
+      description: "Full IACD (3 rounds)"
+
+# =============================================================================
+# Ablation B: Iteration Rounds
+# Tests: Optimal round count
+# =============================================================================
+ablation_B:
+  name: "iteration_rounds"
+  description: "Effect of number of Seeker-Hider interaction rounds"
+  
+  configs:
+    rounds_0:
+      num_rounds: 0  # No interaction, Seeker only with Hider features
+      description: "0 rounds (parallel, no interaction)"
+    
+    rounds_1:
+      num_rounds: 1
+      description: "1 round"
+    
+    rounds_2:
+      num_rounds: 2
+      description: "2 rounds"
+    
+    rounds_3:
+      num_rounds: 3
+      description: "3 rounds (default)"
+    
+    rounds_5:
+      num_rounds: 5
+      description: "5 rounds"
+
+# =============================================================================
+# Ablation C: Hint Quality
+# Tests: Hider learns meaningful information
+# =============================================================================
+ablation_C:
+  name: "hint_quality"
+  description: "Quality of Hider's blind spot hint to Seeker"
+  
+  configs:
+    # No hint (Seeker gets no guidance)
+    no_hint:
+      hint_mode: "none"
+      description: "No hint (blind_hint = None)"
+    
+    # Random hint (noise)
+    random_hint:
+      hint_mode: "random"
+      description: "Random noise as hint"
+    
+    # Inverted hint (wrong guidance)
+    inverted_hint:
+      hint_mode: "inverted"
+      description: "Inverted blind map (1 - blind_map)"
+    
+    # Learned hint (real Hider output)
+    learned_hint:
+      hint_mode: "learned"
+      description: "Learned blind map from Hider"
+
+# =============================================================================
+# Ablation D: Loss Weights
+# Tests: Sensitivity to λ values
+# =============================================================================
+ablation_D:
+  name: "loss_weights"
+  description: "Sensitivity analysis of loss weight hyperparameters"
+  
+  configs:
+    # Default weights
+    default:
+      lambda_det: 1.0
+      lambda_blind: 0.5
+      lambda_adv: 0.3
+      lambda_iter: 0.2
+      description: "Default weights"
+    
+    # No blind loss
+    no_blind:
+      lambda_det: 1.0
+      lambda_blind: 0.0
+      lambda_adv: 0.3
+      lambda_iter: 0.2
+      description: "λ_blind = 0"
+    
+    # No adversarial loss
+    no_adv:
+      lambda_det: 1.0
+      lambda_blind: 0.5
+      lambda_adv: 0.0
+      lambda_iter: 0.2
+      description: "λ_adv = 0"
+    
+    # No iteration loss
+    no_iter:
+      lambda_det: 1.0
+      lambda_blind: 0.5
+      lambda_adv: 0.3
+      lambda_iter: 0.0
+      description: "λ_iter = 0"
+    
+    # High blind weight
+    high_blind:
+      lambda_det: 1.0
+      lambda_blind: 1.0
+      lambda_adv: 0.3
+      lambda_iter: 0.2
+      description: "λ_blind = 1.0 (2x default)"
+    
+    # High adversarial weight
+    high_adv:
+      lambda_det: 1.0
+      lambda_blind: 0.5
+      lambda_adv: 0.6
+      lambda_iter: 0.2
+      description: "λ_adv = 0.6 (2x default)"
+    
+    # Balanced weights
+    balanced:
+      lambda_det: 1.0
+      lambda_blind: 0.5
+      lambda_adv: 0.5
+      lambda_iter: 0.5
+      description: "Balanced: all auxiliary = 0.5"
+
+# =============================================================================
+# Ablation E: Backbone Size
+# Tests: Scaling behavior
+# =============================================================================
+ablation_E:
+  name: "backbone_size"
+  description: "Effect of backbone model size"
+  
+  configs:
+    # Small backbone (YOLOv8n-based)
+    small:
+      backbone_size: "n"
+      backbone_pretrained: "yolov8n.pt"
+      description: "Small backbone (YOLOv8n)"
+    
+    # Medium backbone (YOLOv8s-based) - Default
+    medium:
+      backbone_size: "s"
+      backbone_pretrained: "yolov8s.pt"
+      description: "Medium backbone (YOLOv8s, default)"
+    
+    # Large backbone (YOLOv8m-based)
+    large:
+      backbone_size: "m"
+      backbone_pretrained: "yolov8m.pt"
+      description: "Large backbone (YOLOv8m)"

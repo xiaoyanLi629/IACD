@@ -1,0 +1,11 @@
+{
+  "method": "IACDv8-YOLO11m",
+  "dataset": "visdrone",
+  "baseline_map": 0.38634389486110887,
+  "baseline_target": 0.3859,
+  "pre_training": 0.38634442642743727,
+  "post_zero_bmap": 0.38634442642743727,
+  "post_uniform_bmap": 0.3863656457945249,
+  "beats_baseline_zero": true,
+  "beats_baseline_uniform": true
+}

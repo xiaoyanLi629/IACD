@@ -1,8 +1,0 @@
-class_counts:
-  0: 3511
-  1: 6811
-class_weights:
-  0: 1.9399031614924522
-  1: 1.0
-description: Class weights for handling imbalance
-recommendation: Use Focal Loss with alpha=0.25, gamma=2.0

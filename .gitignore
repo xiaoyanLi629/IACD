@@ -1,24 +1,41 @@
-# 排除数据集（图片太多）
-experiment/data/*/train/
-experiment/data/*/valid/
-experiment/data/*/test/
-experiment/data/*/*.jpg
-experiment/data/*/*.jpeg
-experiment/data/*/*.png
+# ── Datasets (too large) ──────────────────────────────────────
+experiment/data/poppy_unified/
+experiment/data/VisDrone/train/
+experiment/data/VisDrone/val/
+experiment/data/VisDrone/test/
+experiment/data/supplementary/
 
-# Python
+# ── Model weights ─────────────────────────────────────────────
+runs/
+checkpoints/baselines/
+checkpoints/iacd/
+checkpoints/pretrained/
+*.pt
+*.pth
+*.ckpt
+
+# ── Training outputs (keep JSON results, exclude weights/logs) ─
+outputs/iacd/*/iacd_run*/
+outputs/baselines/
+outputs/ablation/logs/
+
+# ── Paper manuscript ──────────────────────────────────────────
+paper-template-Latest/
+
+# ── Python ────────────────────────────────────────────────────
 __pycache__/
 *.pyc
 *.pyo
 *.egg-info/
 .ipynb_checkpoints/
+dist/
+build/
 
-# IDE
+# ── IDE / OS ──────────────────────────────────────────────────
 .vscode/
 .idea/
-*.swp
-*.swo
-
-# 系统文件
+.claude/
 .DS_Store
 Thumbs.db
+*.swp
+*.swo
