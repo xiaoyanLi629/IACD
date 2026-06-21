@@ -40,8 +40,26 @@ IMG_SIZE = 640
 STRIDE_P3 = 8
 
 YOLO_WEIGHTS = {
-    'poppy':    str(project_root / 'runs/detect/outputs/baselines/poppy/yolov11m_run1/weights/best.pt'),
-    'visdrone': str(project_root / 'runs/detect/outputs/baselines/visdrone/yolov11m_run1/weights/best.pt'),
+    'yolov11m': {
+        'poppy':    str(project_root / 'runs/detect/outputs/baselines/poppy/yolov11m_run1/weights/best.pt'),
+        'visdrone': str(project_root / 'runs/detect/outputs/baselines/visdrone/yolov11m_run1/weights/best.pt'),
+    },
+    'yolov8m': {
+        'poppy':    str(project_root / 'runs/detect/outputs/baselines/poppy/yolov8m_run1/weights/best.pt'),
+        'visdrone': str(project_root / 'runs/detect/outputs/baselines/visdrone/yolov8m_run1/weights/best.pt'),
+    },
+    'yolov10m': {
+        'poppy':    str(project_root / 'runs/detect/outputs/baselines/poppy/yolov10m_run1/weights/best.pt'),
+        'visdrone': str(project_root / 'runs/detect/outputs/baselines/visdrone/yolov10m_run1/weights/best.pt'),
+    },
+    'yolov11l': {
+        'poppy':    str(project_root / 'outputs/baselines/poppy/yolov11l_run1/weights/best.pt'),
+        'visdrone': str(project_root / 'outputs/baselines/visdrone/yolov11l_run1/weights/best.pt'),
+    },
+    'yolov11s': {
+        'poppy':    str(project_root / 'runs/detect/outputs/baselines/poppy/yolov11s_run1/weights/best.pt'),
+        'visdrone': str(project_root / 'runs/detect/outputs/baselines/visdrone/yolov11s_run1/weights/best.pt'),
+    },
 }
 DATA_ROOTS = {
     'poppy':    str(project_root / 'experiment/data/poppy_unified'),
@@ -307,6 +325,16 @@ class IACD(nn.Module):
         self.detect_head.train()
         raw_preds = self.detect_head([P3_enh, P4_enh, P5_enh])
         self.detect_head.eval()
+        # Different YOLO heads return different formats during training:
+        #   - v10Detect: {one2many, one2one}  (dual-head)
+        #   - v11/v8 Detect (new Ultralytics): {boxes, scores, feats}
+        #   - v8 Detect (older): list of feature maps
+        # v8DetectionLoss expects either (a) a list of feature maps, or
+        # (b) a {boxes, scores, feats} dict. Normalise here.
+        if isinstance(raw_preds, dict):
+            if 'one2many' in raw_preds:           # v10 dual-head
+                raw_preds = raw_preds['one2many']
+            # else: pass through as-is (v11 dict is natively handled by v8DetectionLoss)
 
         batch_dict = self._to_ultralytics_batch(gt_boxes, n_boxes, labels, device)
         yolo_loss, yolo_items = self._criterion(raw_preds, batch_dict)
@@ -648,6 +676,8 @@ def eval_with_hooks(model, dataset_name, blind_map=None):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--dataset', default='poppy', choices=['poppy', 'visdrone'])
+    parser.add_argument('--backbone', default='yolov11m', choices=['yolov11m', 'yolov8m', 'yolov10m', 'yolov11l', 'yolov11s'],
+                       help='Frozen YOLO backbone to wrap with IACD (default: yolov11m).')
     parser.add_argument('--epochs', type=int, default=300)
     parser.add_argument('--batch-size', type=int, default=16)
     parser.add_argument('--lr', type=float, default=1e-3)
@@ -676,10 +706,15 @@ def main():
     torch.backends.cudnn.benchmark = False
 
     ds = args.dataset
+    bb = args.backbone
+    yolo_weights = YOLO_WEIGHTS[bb][ds]
+    # Output dir: keep legacy path for v11m, use backbone-tagged path otherwise
     if args.ablation:
         out_dir = project_root / 'outputs' / 'ablation' / args.ablation / ds / f'run{args.run}'
-    else:
+    elif bb == 'yolov11m':
         out_dir = project_root / 'outputs' / 'iacd' / ds / f'iacd_run{args.run}'
+    else:
+        out_dir = project_root / 'outputs' / 'iacd' / f'iacd_{bb}' / ds / f'iacd_run{args.run}'
     out_dir.mkdir(parents=True, exist_ok=True)
 
     # Save training configuration
@@ -706,7 +741,8 @@ def main():
         'eval_interval': args.eval_interval,
         'workers': args.workers,
         'imgsz': IMG_SIZE,
-        'yolo_weights': YOLO_WEIGHTS[ds],
+        'backbone': bb,
+        'yolo_weights': yolo_weights,
     }
     with open(out_dir / 'args.yaml', 'w') as f:
         yaml.dump(config, f, default_flow_style=False, sort_keys=False)
@@ -728,7 +764,7 @@ def main():
 
     # Step 0: Baseline evaluation
     from ultralytics import YOLO as UltralyticsYOLO
-    baseline_model = UltralyticsYOLO(YOLO_WEIGHTS[ds])
+    baseline_model = UltralyticsYOLO(yolo_weights)
     bl_metrics = baseline_model.val(data=DATA_YAMLS[ds], split='test', verbose=False)
     baseline_map = bl_metrics.box.map50
     print(f'\n  Baseline model.val(): {baseline_map:.4f}')
@@ -740,7 +776,7 @@ def main():
     nc = 10 if ds == 'visdrone' else 1
     print(f'\nBuilding IACD (nc={nc}, max_alpha={args.max_alpha}, '
           f'n_rounds={args.n_rounds})...')
-    model = IACD(YOLO_WEIGHTS[ds], n_rounds=args.n_rounds, num_classes=nc,
+    model = IACD(yolo_weights, n_rounds=args.n_rounds, num_classes=nc,
                  max_alpha=args.max_alpha,
                  use_env_analyzer=not args.no_env_analyzer,
                  use_blind_predictor=not args.no_blind_predictor).to(device)

@@ -39,3 +39,13 @@ build/
 Thumbs.db
 *.swp
 *.swo
+
+# ── Peer-review materials (CONFIDENTIAL — never publish) ──────
+comments.txt
+rebuttal_process.txt
+rebuttal-template-Latest/
+rebuttal-template-Latest.zip
+scripts/rebuttal_logs/
+
+# ── Large rebuttal experiment outputs (model weights, 29GB) ──
+outputs/ablation/

@@ -27,8 +27,8 @@ def parse_args():
     parser = argparse.ArgumentParser(description='Train baseline models')
     
     parser.add_argument('--model', type=str, default='yolov8s',
-                       choices=['yolov8n', 'yolov8s', 'yolov8m', 
-                               'yolov11n', 'yolov11s', 'yolov11m',
+                       choices=['yolov8n', 'yolov8s', 'yolov8m',
+                               'yolov11n', 'yolov11s', 'yolov11m', 'yolov11l', 'yolov11x',
                                'yolov10n', 'yolov10s', 'yolov10m',
                                'rtdetr-l', 'rtdetr-x'],
                        help='Model to train')
@@ -327,6 +327,8 @@ def main():
         'yolov11n.pt': 'yolo11n.pt',
         'yolov11s.pt': 'yolo11s.pt',
         'yolov11m.pt': 'yolo11m.pt',
+        'yolov11l.pt': 'yolo11l.pt',
+        'yolov11x.pt': 'yolo11x.pt',
     }
     local_model_name = model_name_mapping.get(model_name, model_name)
     
