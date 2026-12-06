@@ -1,6 +1,8 @@
 # IACD: Blind Spot Discovery via Iterative Seeker-Hider Collaboration for Concealed Object Detection
 
-> Anonymous submission to ECCV 2026 (Paper ID: 14039)
+> Published at ECCV 2026 (Springer LNCS, pp. 619–635, DOI: [10.1007/978-3-032-37372-4_34](https://doi.org/10.1007/978-3-032-37372-4_34))
+
+Interactive page: [lixiaoyan629.com/IACD](https://lixiaoyan629.com/IACD/)
 
 ---
 
